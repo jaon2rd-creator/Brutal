@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRUTAL RPG — Painel de Fita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Butcherman&family=VT323&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0a0a0c; --black2:#141215; --black3:#1d1a1e;
+  --red:#d6273c; --red2:#ff3b54; --red-dark:#5e0e18; --red-deep:#3a0710;
+  --cream:#f1e3df; --cream-dim:#cdb9b4; --grey:#8d8489;
+  --line:rgba(214,39,60,0.35); --paper:#ecdcd6; --paper-ink:#3a1418;
+  --green:#3fae3a; --shadow:0 0 25px rgba(214,39,60,.25);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--black);color:var(--cream);font-family:'VT323',monospace;font-size:19px;min-height:100vh;overflow-x:hidden;position:relative;}
+::selection{background:var(--red);color:#000;}
+h1,h2,h3,h4{font-family:'Butcherman',cursive;letter-spacing:1px;margin:0 0 .3em 0;font-weight:400;}
+a{color:var(--red2);}
+button{font-family:'VT323',monospace;cursor:pointer;}
+input,textarea,select{font-family:'VT323',monospace;}
+
+.scanlines{position:fixed;inset:0;z-index:9000;pointer-events:none;background:repeating-linear-gradient(to bottom, rgba(255,255,255,.045) 0px, rgba(255,255,255,.045) 1px, transparent 2px, transparent 4px);mix-blend-mode:overlay;opacity:.65;}
+.vignette{position:fixed;inset:0;z-index:8999;pointer-events:none;background:radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.75) 100%);}
+.scanroll{position:fixed;left:0;right:0;height:140px;z-index:9001;pointer-events:none;background:linear-gradient(to bottom, transparent, rgba(255,255,255,.05), transparent);animation:scanroll 8s linear infinite;}
+@keyframes scanroll{0%{top:-140px}100%{top:100%}}
+.noise{position:fixed;inset:0;z-index:8998;pointer-events:none;opacity:.05;mix-blend-mode:screen;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");animation:noiseshift .25s steps(2) infinite;}
+@keyframes noiseshift{0%{transform:translate(0,0)}50%{transform:translate(-2%,1%)}100%{transform:translate(1%,-1%)}}
+.glitchbar{position:fixed;left:0;right:0;height:3px;z-index:9002;pointer-events:none;background:rgba(255,255,255,.5);opacity:0;}
+
+#boot{position:fixed;inset:0;z-index:10000;background:#000;color:var(--red2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'VT323',monospace;text-align:center;transition:opacity .8s ease;}
+#boot h2{font-family:'Butcherman',cursive;font-size:clamp(2.2rem,9vw,4.5rem);color:var(--red);text-shadow:2px 0 var(--red2),-2px 0 #00eaff;animation:flick 2.4s infinite;}
+#boot p{font-size:1.3rem;letter-spacing:3px;animation:blinktxt 1.1s steps(2) infinite;}
+#boot .play-btn{margin-top:18px;padding:10px 22px;background:transparent;border:2px solid var(--red);color:var(--red2);font-size:1.1rem;letter-spacing:2px;}
+#boot .play-btn:hover{background:var(--red);color:#000;}
+#boot .boot-sub{font-size:.9rem;color:var(--cream-dim);margin-top:6px;letter-spacing:1px;animation:none;opacity:.8;}
+@keyframes blinktxt{50%{opacity:.15;}}
+@keyframes flick{0%,97%,100%{opacity:1;}98%{opacity:.4;}99%{opacity:.85;}}
+#boot.hide{opacity:0;pointer-events:none;}
+
+header.tv-frame{position:sticky;top:0;z-index:500;background:linear-gradient(180deg, #0d0b0d 0%, #050505 100%);border-bottom:3px solid var(--red-dark);padding:10px 16px 0 16px;}
+.rec-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;font-size:.92rem;color:var(--cream-dim);letter-spacing:1px;margin-bottom:4px;}
+.rec-indicator{color:var(--red2);display:flex;align-items:center;gap:6px;}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:var(--red2);animation:recblink 1s infinite;box-shadow:0 0 8px var(--red2);}
+@keyframes recblink{50%{opacity:.15;}}
+.save-status{display:flex;align-items:center;gap:5px;}
+.signal-status{display:flex;align-items:center;gap:8px;}
+.mute-btn{background:transparent;border:1px solid var(--red-dark);color:var(--cream-dim);padding:2px 7px;font-size:.95rem;border-radius:3px;}
+.mute-btn:hover{border-color:var(--red);color:var(--cream);}
+.logo-title{text-align:center;color:var(--red);font-size:clamp(2.2rem,7vw,3.6rem);text-shadow:2px 0 var(--red2), -2px 0 #1fc8d8, 0 0 18px rgba(214,39,60,.5);position:relative;line-height:1;margin:0;}
+.logo-title .rpg-sub{display:block;font-size:.32em;letter-spacing:6px;color:var(--cream-dim);font-family:'VT323',monospace;margin-top:-4px;}
+nav.channel-nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0 0 0;padding-bottom:10px;}
+nav.channel-nav button{background:#171417;border:2px solid var(--red-dark);color:var(--cream-dim);padding:8px 14px;font-size:1.02rem;letter-spacing:1px;transition:.15s;}
+nav.channel-nav button:hover{color:var(--cream);border-color:var(--red);text-shadow:1px 0 var(--red2),-1px 0 #1fc8d8;}
+nav.channel-nav button.active{background:var(--red-dark);color:var(--cream);border-color:var(--red);box-shadow:var(--shadow);}
+
+main#app{max-width:1180px;margin:0 auto;padding:22px 16px 60px;}
+.tab{display:none;animation:fadein .35s ease;}
+.tab.active{display:block;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.hero-banner{position:relative;border:3px solid var(--red-dark);border-radius:4px;overflow:hidden;margin-bottom:26px;background-image:url('wallpaper_bruto.png');background-size:cover;background-position:center 30%;min-height:280px;display:flex;align-items:flex-end;}
+.hero-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,.85) 100%);}
+.hero-banner .hero-text{position:relative;z-index:2;padding:18px 22px;}
+.hero-banner .hero-text p{font-family:'Special Elite',monospace;color:var(--cream);font-size:1.05rem;max-width:640px;}
+
+.panel{background:var(--black2);border:2px solid var(--red-dark);border-radius:3px;padding:18px 20px;margin-bottom:20px;}
+.panel h2{color:var(--red2);font-size:1.7rem;border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:14px;}
+.panel h3{color:var(--cream);font-size:1.25rem;margin:14px 0 8px;}
+.note{font-family:'Special Elite',monospace;font-size:.92rem;color:var(--cream-dim);line-height:1.5;}
+.steps{padding-left:0;list-style:none;display:grid;gap:10px;}
+.steps li{display:flex;gap:10px;font-family:'Special Elite',monospace;font-size:.98rem;line-height:1.4;}
+.steps li b{color:var(--red2);font-family:'VT323',monospace;font-size:1.3rem;min-width:26px;}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;align-items:center;}
+.btn{background:var(--red-dark);border:2px solid var(--red);color:var(--cream);padding:10px 18px;font-size:1.05rem;letter-spacing:1px;border-radius:2px;transition:.15s;}
+.btn:hover{background:var(--red);color:#000;}
+.btn.ghost{background:transparent;color:var(--red2);}
+.btn.ghost:hover{background:var(--red-dark);color:var(--cream);}
+.btn.small{padding:5px 10px;font-size:.92rem;}
+.btn:disabled{opacity:.35;cursor:not-allowed;}
+
+.paper{background:var(--paper);color:var(--paper-ink);border:3px solid var(--red-dark);border-radius:4px;padding:16px 18px;position:relative;background-image:repeating-linear-gradient(rgba(58,20,24,.05) 0px, transparent 1px, transparent 28px);}
+.paper label{font-family:'Special Elite',monospace;font-size:.85rem;text-transform:uppercase;letter-spacing:1px;color:var(--paper-ink);display:block;margin-bottom:2px;}
+.paper input[type=text], .paper input[type=number], .paper textarea{width:100%;background:transparent;border:none;border-bottom:2px solid var(--red-dark);color:var(--paper-ink);font-size:1.05rem;padding:3px 2px;font-family:'Special Elite',monospace;}
+.paper textarea{resize:vertical;min-height:54px;border:1px dashed var(--red-dark);border-bottom:1px dashed var(--red-dark);}
+.paper input:focus, .paper textarea:focus{outline:none;border-bottom-color:var(--red2);background:rgba(214,39,60,.06);}
+.field-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;}
+@media (max-width:560px){.field-pair{grid-template-columns:1fr;}}
+
+.survivors-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+.survivors-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;}
+.surv-card{position:relative;}
+.surv-card.dead::before{content:"SEM SINAL";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78);color:var(--red2);font-family:'Butcherman',cursive;font-size:1.6rem;z-index:5;border-radius:4px;text-shadow:0 0 12px var(--red);}
+.surv-card .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.surv-card .card-head .tools{display:flex;gap:6px;}
+.icon-btn{background:transparent;border:1px solid var(--red-dark);color:var(--paper-ink);font-size:.92rem;padding:3px 7px;border-radius:2px;}
+.icon-btn:hover{background:var(--red-dark);color:var(--cream);}
+.icon-btn:disabled{opacity:.35;cursor:not-allowed;}
+
+.attr-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0;}
+.attr-box{text-align:center;border:1px solid var(--red-dark);border-radius:3px;padding:8px 2px;cursor:pointer;background:rgba(214,39,60,.05);transition:.15s;filter:grayscale(1);opacity:.4;}
+.attr-box.on{filter:none;opacity:1;border-color:var(--red);box-shadow:0 0 8px rgba(214,39,60,.5);background:rgba(214,39,60,.18);}
+.attr-box:hover{opacity:.75;}
+.attr-box.on:hover{opacity:1;}
+.attr-box .emoji{font-size:1.5rem;display:block;}
+.attr-box label{font-size:.72rem;margin:2px 0 0;cursor:pointer;}
+
+.section-label{font-family:'Special Elite',monospace;font-size:.85rem;text-transform:uppercase;letter-spacing:1px;margin:12px 0 6px;border-bottom:1px solid var(--red-dark);padding-bottom:2px;display:flex;justify-content:space-between;align-items:baseline;}
+
+.die{width:28px;height:28px;background:var(--paper);border:2px solid var(--red-dark);transform:rotate(45deg);position:relative;flex:0 0 auto;}
+.die .pips{position:absolute;inset:0;transform:rotate(-45deg);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:5px;}
+.pip{width:5px;height:5px;border-radius:50%;background:var(--red-dark);margin:auto;visibility:hidden;}
+.die.success{border-color:var(--green);box-shadow:0 0 6px var(--green);}
+.die.fail{opacity:.55;}
+
+.dice-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.dice-stack{display:flex;gap:4px;flex-wrap:wrap;max-width:220px;}
+.dice-count-txt{font-size:.85rem;font-weight:normal;}
+.dice-result{font-family:'VT323',monospace;font-size:1.05rem;color:var(--red-dark);min-height:1.3em;}
+
+.bar-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
+.bar-pip{width:20px;height:20px;border:2px solid var(--red-dark);transform:rotate(45deg);background:transparent;flex:0 0 auto;}
+.bar-pip.f-ferida{background:var(--red);box-shadow:0 0 5px var(--red2);}
+.bar-pip.f-sequela{background:#6b1530;box-shadow:0 0 5px #b33a5e;}
+.bar-pip.f-infeccao{background:#2f6b2a;box-shadow:0 0 5px #5cae52;}
+.bar-pip.f-outro{background:#444;box-shadow:0 0 5px #888;}
+.mini-stepper{display:flex;gap:4px;margin-left:4px;}
+.mini-stepper button{width:22px;height:22px;border:1px solid var(--red-dark);background:var(--paper);font-size:.85rem;}
+.stage-note{font-size:.74rem;font-family:'Special Elite',monospace;color:#6b3a3f;}
+
+.tension-box{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--red-dark);border-radius:3px;padding:6px 10px;background:rgba(214,39,60,.08);margin:4px 0 6px;}
+.tension-box .val{font-size:1.35rem;font-weight:bold;color:var(--red-dark);min-width:30px;text-align:center;}
+.tension-box button{width:24px;height:24px;border:1px solid var(--red-dark);background:var(--paper);}
+
+.apego-row{display:flex;gap:6px;align-items:center;margin-bottom:5px;}
+.apego-row input{flex:1;}
+
+.vantagens-shop{display:flex;flex-direction:column;gap:6px;margin-bottom:6px;max-height:260px;overflow-y:auto;border:1px dashed var(--red-dark);padding:6px;border-radius:3px;}
+.shop-item{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:.85rem;border-bottom:1px dotted rgba(58,20,24,.3);padding-bottom:5px;flex-wrap:wrap;}
+.shop-item:last-child{border-bottom:none;}
+.shop-item.locked{opacity:.45;}
+.shop-item .si-info{flex:1;min-width:160px;}
+.shop-item .si-desc{font-family:'Special Elite',monospace;font-size:.74rem;color:#6b3a3f;display:block;}
+.shop-item .si-buy{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.shop-item .si-buy input{width:42px;font-size:.8rem;}
+.shop-item .si-buy select{font-size:.74rem;max-width:110px;}
+.esp-tag{font-size:.68rem;background:var(--red-dark);color:var(--cream);border-radius:8px;padding:1px 6px;margin-left:4px;}
+.flagtags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+.flagtag{background:#3a1418;color:var(--cream);border-radius:10px;padding:3px 9px;font-size:.78rem;display:flex;align-items:center;gap:5px;}
+.flagtag button{background:none;border:none;color:var(--cream);cursor:pointer;font-size:.78rem;padding:0;}
+
+textarea.full{min-height:54px;}
+
+.mestre-grid{display:grid;grid-template-columns:1.05fr 1.4fr;gap:20px;}
+@media (max-width:880px){.mestre-grid{grid-template-columns:1fr;}}
+.counter-box{display:flex;align-items:center;justify-content:space-between;background:var(--black3);border:1px solid var(--red-dark);border-radius:3px;padding:8px 10px;margin-bottom:10px;}
+.counter-box .lbl{font-size:1rem;color:var(--cream-dim);}
+.counter-box .ctrl{display:flex;align-items:center;gap:8px;}
+.counter-box .ctrl button{width:28px;height:28px;background:var(--red-dark);border:1px solid var(--red);color:var(--cream);font-size:1rem;}
+.counter-box .ctrl .val{font-size:1.3rem;min-width:30px;text-align:center;color:var(--red2);}
+
+.ph-display{text-align:center;background:#000;border:2px solid var(--red);border-radius:4px;padding:14px 8px;margin-bottom:14px;box-shadow:inset 0 0 20px rgba(214,39,60,.35);}
+.ph-display .num{font-size:3.4rem;color:var(--red2);text-shadow:0 0 16px var(--red2);line-height:1;}
+.ph-display .lbl{letter-spacing:3px;font-size:.95rem;color:var(--cream-dim);}
+
+.toggle-row{display:flex;gap:6px;flex-wrap:wrap;}
+.toggle-chip{width:34px;height:34px;border:2px solid var(--red-dark);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;background:var(--black3);cursor:pointer;}
+.toggle-chip.on{background:var(--red-dark);border-color:var(--red);box-shadow:0 0 8px var(--red2);}
+
+table.ref-table{width:100%;border-collapse:collapse;font-size:.95rem;}
+table.ref-table th{background:var(--red-dark);color:var(--cream);text-align:left;padding:6px 8px;font-size:.85rem;letter-spacing:1px;}
+table.ref-table td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top;}
+table.ref-table tr:hover td{background:rgba(214,39,60,.06);}
+table.ref-table .desc{font-family:'Special Elite',monospace;font-size:.88rem;line-height:1.35;}
+table.ref-table input.custom-desc{width:100%;background:transparent;border:1px dashed var(--red-dark);color:var(--cream);font-size:.85rem;padding:3px;}
+table.ref-table input.custom-val{width:48px;background:transparent;border:1px dashed var(--red-dark);color:var(--red2);font-size:.95rem;text-align:center;}
+.valpill{display:inline-block;min-width:26px;text-align:center;background:var(--black);border:1px solid var(--red);color:var(--red2);border-radius:10px;padding:1px 6px;font-size:.9rem;}
+
+.action-card{border:1px solid var(--red-dark);border-radius:3px;padding:10px 12px;margin-bottom:10px;background:var(--black3);}
+.action-card h4{color:var(--red2);margin:0 0 4px;font-family:'VT323',monospace;font-size:1.15rem;letter-spacing:1px;}
+.action-card p{font-family:'Special Elite',monospace;font-size:.85rem;color:var(--cream-dim);margin:0 0 8px;line-height:1.4;}
+.action-card .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+select, .num-input{background:var(--black);border:1px solid var(--red-dark);color:var(--cream);padding:5px 7px;font-size:.95rem;}
+
+.poder-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px dashed var(--line);padding:7px 0;flex-wrap:wrap;}
+.poder-row:last-child{border-bottom:none;}
+.poder-row .pinfo{flex:1;min-width:200px;}
+.poder-row .pinfo b{color:var(--red2);}
+.poder-row .pinfo span.note{display:block;font-size:.8rem;}
+
+.log-panel{background:#000;border:1px solid var(--red-dark);border-radius:3px;max-height:230px;overflow-y:auto;padding:8px 10px;font-size:.9rem;color:#8be08b;font-family:'VT323',monospace;}
+.log-panel .entry{border-bottom:1px dashed rgba(255,255,255,.08);padding:3px 0;}
+.log-panel .entry:first-child{color:#fff;}
+.log-panel .time{color:var(--grey);margin-right:6px;}
+
+.cat-row{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:10px;}
+.monitor{position:relative;background:#000;border:3px solid #2a2a2a;border-radius:4px;padding:8px;min-height:120px;box-shadow:inset 0 0 18px rgba(0,0,0,.8);overflow:hidden;}
+.monitor::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom, rgba(255,255,255,.05) 0px, transparent 2px, transparent 4px);pointer-events:none;}
+.monitor .mtitle{font-size:.95rem;color:#9be79b;text-shadow:0 0 4px #2d6;}
+.monitor .mmeta{font-size:.76rem;color:#5a7;margin-top:3px;}
+.monitor .mlive{position:absolute;top:6px;right:8px;font-size:.7rem;color:var(--red2);display:flex;align-items:center;gap:3px;}
+.monitor .mlive .d{width:6px;height:6px;border-radius:50%;background:var(--red2);animation:recblink 1.1s infinite;}
+.monitor.dead{filter:grayscale(1) brightness(.5);}
+.monitor.dead .mtitle{color:#999;}
+.monitor.dead .mmeta{color:#777;}
+.monitor.dead::after{content:"SEM SINAL";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--red2);font-family:'VT323';font-size:1rem;letter-spacing:2px;background:rgba(0,0,0,.45);}
+
+.diceroller{text-align:center;}
+.diceroller .pool-input{width:70px;text-align:center;font-size:1.2rem;}
+.dice-results{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0;min-height:50px;}
+.bigdie{width:48px;height:48px;}
+.bigdie .pip{width:8px;height:8px;}
+.dice-sum{font-size:1.4rem;color:var(--red2);}
+
+.pdf-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+.pdf-frame-wrap{border:3px solid var(--red-dark);border-radius:4px;overflow:hidden;background:#1a1a1a;}
+.pdf-frame-wrap iframe{width:100%;height:78vh;border:none;display:block;background:#2a2a2a;}
+
+footer{border-top:3px solid var(--red-dark);padding:16px;text-align:center;background:#070707;}
+.tape-bar{height:8px;background:#1b1b1b;border:1px solid var(--red-dark);border-radius:4px;overflow:hidden;margin:0 auto 12px;max-width:420px;position:relative;}
+.tape-bar .fill{position:absolute;left:0;top:0;bottom:0;width:32%;background:var(--red);animation:tapemove 5s ease-in-out infinite alternate;}
+@keyframes tapemove{from{left:-10%;}to{left:80%;}}
+footer .credits{font-size:.85rem;color:var(--grey);letter-spacing:1px;margin-bottom:10px;}
+footer .iorow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+
+@media print{
+  header,footer,.scanlines,.vignette,.scanroll,.noise,.btn,.survivors-toolbar,#tab-inicio,#tab-sobreviventes,#tab-dados,#tab-livro,.log-panel,.wall{display:none !important;}
+  #tab-mestre{display:block !important;}
+  body{background:#fff;color:#000;}
+  .panel{border-color:#000;background:#fff;color:#000;}
+  table.ref-table td, table.ref-table th{color:#000;border-color:#000;}
+  table.ref-table th{background:#ddd;}
+}
+@media (max-width:600px){
+  .attr-grid{grid-template-columns:repeat(3,1fr);}
+  .field-pair{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="boot">
+  <h2>BRUTAL RPG</h2>
+  <p id="bootmsg">▮ INSERINDO FITA... AJUSTANDO TRACKING ▮</p>
+  <button class="play-btn" onclick="dismissBoot(true)">▶ INSERIR FITA</button>
+  <div class="boot-sub">(o som ambiente de fita só liga depois desse clique — exigência do navegador)</div>
+</div>
+
+<div class="scanlines"></div>
+<div class="vignette"></div>
+<div class="scanroll"></div>
+<div class="noise"></div>
+
+<header class="tv-frame">
+  <div class="rec-row">
+    <div class="rec-indicator"><span class="rec-dot"></span> REC <span id="timecode">00:00:00</span></div>
+    <div class="save-status">💾 <span id="savestatus">memória apenas</span></div>
+    <div class="signal-status">CANAL 03 ▮ SINAL: ESTÁVEL
+      <button class="mute-btn" id="mutebtn" onclick="toggleMute()" title="Ligar/desligar som ambiente">🔊</button>
+    </div>
+  </div>
+  <h1 class="logo-title">BRUTAL<span class="rpg-sub">painel interativo · rpg</span></h1>
+  <nav class="channel-nav">
+    <button data-tab="inicio" class="active">CH.1 INÍCIO</button>
+    <button data-tab="sobreviventes">CH.2 SOBREVIVENTES</button>
+    <button data-tab="mestre">CH.3 ESCUDO DO MESTRE</button>
+    <button data-tab="dados">CH.4 DADOS</button>
+    <button data-tab="livro">CH.5 LIVRO</button>
+  </nav>
+</header>
+
+<main id="app">
+
+  <!-- ============ INÍCIO ============ -->
+  <section id="tab-inicio" class="tab active">
+    <div class="hero-banner">
+      <div class="hero-text">
+        <p>Uma fita perdida, encontrada em uma casa abandonada. Use este painel para automatizar fichas, dados e
+        o terror que a Diretora prepara para suas Sobreviventes — com o livro de regras completo a uma aba de distância.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Como Funciona</h2>
+      <ul class="steps">
+        <li><b>1.</b> Em CH.2, cada jogador cria uma Sobrevivente: 5 atributos (Força, Agilidade, Astúcia, Vigor, Carisma — você simplesmente tem ou não Especialidade em cada), Ferida (0-6) e Sequela (0-5), Infecção, pilha de até 6 dados, Pontos de Tensão (0-10), Recursos e Apegos.</li>
+        <li><b>2.</b> Pontos de Tensão pagam as Vantagens — só usáveis <b>fora de um Encontro</b>, e só por Sobreviventes. A lista oficial (8 vantagens) já vem carregada, com as de Especialidade liberando só quando você marcar o atributo correspondente.</li>
+        <li><b>3.</b> Em CH.3 — o Escudo do Mestre — a Diretora monta o Assassino: Pontos de Horror, Ações Gerais, Ações Únicas, Poderes Especiais. Isso é tudo separado das Vantagens das sobreviventes.</li>
+        <li><b>4.</b> A tabela de Intentos Horríveis gera PH; a Diretora gasta PH em Ações Únicas e Poderes Especiais para aterrorizar o grupo.</li>
+        <li><b>5.</b> CH.4 tem um rolador de dados (dificuldade padrão 4+) e CH.5 abre o livro de regras completo, com paginação, para consulta a qualquer momento.</li>
+      </ul>
+      <div class="cta-row">
+        <button class="btn" onclick="goTab('sobreviventes')">➕ Criar Sobrevivente</button>
+        <button class="btn ghost" onclick="goTab('mestre')">🩸 Abrir Escudo do Mestre</button>
+        <button class="btn ghost" onclick="goTab('livro')">📖 Abrir Livro de Regras</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Avisos da Fita</h2>
+      <p class="note">Esta versão foi revisada a partir do livro completo de Brutal RPG (110 páginas) enviado, e não
+      mais só das fichas resumidas. Atributos, Ferida/Sequela, Pontos de Tensão, a lista oficial de Vantagens (exclusiva
+      das Sobreviventes) e os Poderes/Ações da Diretora seguem o texto do livro. Pontos que o livro deixa para a
+      narração de cada mesa (efeitos de Cena de Suspense, Dados de Fuga, iniciativa, qualidades de cenário) aparecem
+      como lembretes que só registram custo/efeito direto — consulte o livro na aba CH.5 para esses detalhes.
+      Este é um material de playtest do próprio criador da mesa que pediu a ferramenta; não compartilhe o PDF.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Salvando seu Progresso</h2>
+      <p class="note">Este arquivo não usa o armazenamento do navegador por padrão (o preview do Claude bloqueia esse recurso).</p>
+      <ul class="steps">
+        <li><b>🔗</b> <b>Vincular salvamento automático</b> (rodapé): em Chrome/Edge, abrindo o arquivo fora do chat, escolha um .json e toda alteração é gravada nele.</li>
+        <li><b>💾</b> <b>Exportar / Importar</b> (rodapé): funciona em qualquer navegador.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ SOBREVIVENTES ============ -->
+  <section id="tab-sobreviventes" class="tab">
+    <div class="panel">
+      <h2>Sobreviventes</h2>
+      <div class="survivors-toolbar">
+        <button class="btn" onclick="addSurvivor()">➕ Nova Sobrevivente</button>
+        <span class="note" id="survcount">Nenhuma sobrevivente ainda.</span>
+      </div>
+      <datalist id="arquetipos-list">
+        <option value="Atleta"></option><option value="Cética"></option><option value="Esbelto"></option><option value="Herói"></option>
+        <option value="Nerd"></option><option value="Inocente"></option><option value="Relaxado"></option><option value="Valentona"></option>
+      </datalist>
+      <div class="survivors-grid" id="survivors-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ ESCUDO DO MESTRE ============ -->
+  <section id="tab-mestre" class="tab">
+    <div class="mestre-grid">
+
+      <div>
+        <div class="panel paper">
+          <h2 style="color:var(--paper-ink);font-family:'Butcherman',cursive;">Ficha da Diretora</h2>
+          <label>Nome do Assassino</label>
+          <input type="text" id="dir-nome" placeholder="ex: O Bruto">
+          <div class="field-pair">
+            <div><label>Ameaça Principal</label><input type="text" id="dir-ameaca1" placeholder="ex: Brutamontes"></div>
+            <div><label>Ameaça Secundária</label><input type="text" id="dir-ameaca2" placeholder="ex: Inato"></div>
+          </div>
+          <div class="field-pair">
+            <div><label>Aparência</label><textarea id="dir-aparencia" class="full"></textarea></div>
+            <div><label>Poder Passivo</label><textarea id="dir-habpassiva" class="full"></textarea></div>
+          </div>
+        </div>
+
+        <div class="panel paper">
+          <h3 style="color:var(--paper-ink);margin-top:0;">Calculadora de Ameaças</h3>
+          <p class="note" style="font-size:.78rem;color:#6b3a3f;">Maior NB +1 = Etapa de Fuga · NB principal = PH inicial · soma dos NB = dados iniciais (sem limite de 6) · 7−NB = usos de Assustar por encontro.</p>
+          <div class="field-pair">
+            <div><label>NB Ameaça Principal</label><input type="number" id="nb-principal" value="3" min="2" max="6"></div>
+            <div><label>NB Ameaça Secundária</label><input type="number" id="nb-secundaria" value="3" min="2" max="6"></div>
+          </div>
+          <button class="btn small" onclick="aplicarCalculoAmeacas()">Aplicar valores iniciais</button>
+        </div>
+
+        <div class="panel">
+          <h2>Trackers</h2>
+          <div class="ph-display">
+            <div class="num" id="ph-num">0</div>
+            <div class="lbl">PONTOS DE HORROR</div>
+            <div class="cta-row" style="justify-content:center;margin-top:8px;">
+              <button class="btn small" onclick="adjPH(-1)">−1</button>
+              <button class="btn small" onclick="adjPH(1)">+1</button>
+              <button class="btn small ghost" onclick="adjPH(5)">+5</button>
+            </div>
+          </div>
+
+          <div class="counter-box">
+            <span class="lbl">🎲 Dados da Diretora <small style="color:var(--grey)">(sem limite de 6)</small></span>
+            <div class="ctrl"><button onclick="adjCounter('dicePool',-1)">−</button><span class="val" id="val-dicePool">0</span><button onclick="adjCounter('dicePool',1)">+</button></div>
+          </div>
+          <div class="counter-box">
+            <span class="lbl">🏃 Etapas de Fuga</span>
+            <div class="ctrl"><button onclick="adjCounter('etapasFuga',-1)">−</button><span class="val" id="val-etapasFuga">3</span><button onclick="adjCounter('etapasFuga',1)">+</button></div>
+          </div>
+          <div class="counter-box">
+            <span class="lbl">😱 Assustar — usos restantes na cena</span>
+            <div class="ctrl"><button onclick="adjAssustarMax(-1)">−</button><span class="val" id="val-assustarRestantes">5</span><button onclick="adjAssustarMax(1)">+</button></div>
+          </div>
+
+          <div class="section-label">🪤 Armadilhas grátis usadas</div>
+          <div class="toggle-row" id="armadilhas-row"></div>
+
+          <div class="cta-row" style="margin-top:14px;">
+            <button class="btn small ghost" onclick="reiniciarCena()">🔄 Reiniciar Cena/Encontro</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Registro da Cena</h2>
+          <div class="log-panel" id="log-panel"><div class="entry">Aguardando ação...</div></div>
+          <div class="cta-row" style="margin-top:10px;">
+            <button class="btn small ghost" onclick="clearLog()">🧹 Limpar registro</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Vantagens Extras de Sobrevivente <small style="font-size:.7rem;color:var(--grey);">(homebrew, opcional)</small></h2>
+          <p class="note" style="font-size:.82rem;">As 8 Vantagens oficiais já aparecem na ficha de cada Sobrevivente. Use aqui só para adicionar Vantagens extras da sua mesa — elas também valem apenas para Sobreviventes.</p>
+          <div id="catalogo-list"></div>
+          <div class="cta-row" style="gap:6px;">
+            <input type="text" id="cat-nome" placeholder="Nome" style="flex:1;min-width:100px;">
+            <input type="text" id="cat-desc" placeholder="Descrição" style="flex:2;min-width:140px;">
+            <input type="number" id="cat-custo" placeholder="Custo PT" value="2" min="0" style="width:70px;">
+            <button class="btn small" onclick="addCatalogItem()">➕ Adicionar</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h2>Ações Gerais</h2>
+          <div class="row" style="margin-bottom:10px;">
+            <label class="note">Sobrevivente alvo: </label>
+            <select id="targetSurvivor"></select>
+            <span class="note" id="target-status-label" style="font-size:.82rem;"></span>
+          </div>
+
+          <div class="action-card">
+            <h4>Assustar</h4>
+            <p>Força um Teste de Susto (rola 1d6, dificuldade 4) em todas as sobreviventes vivas. Falhas descartam 1 dado. Limitado a 7−NB usos por encontro.</p>
+            <div class="row"><button class="btn small" id="btn-assustar" onclick="doAssustar()">😱 Assustar</button></div>
+          </div>
+
+          <div class="action-card">
+            <h4>Matar</h4>
+            <p>Gaste 2 dados da Diretora para matar a sobrevivente alvo, se ela tiver menos dados que a Diretora.</p>
+            <div class="row"><button class="btn small" onclick="doMatar()">💀 Matar alvo</button></div>
+          </div>
+
+          <div class="action-card">
+            <h4>Ferir</h4>
+            <p>Rola 1 dado da Diretora e soma à Ferida atual da alvo. Em 6+, ela arrisca morte instantânea — você escolhe Matar ou Mutilar. Abaixo de 6, a Ferida sobe e a Sequela aumenta em 1.</p>
+            <div class="row"><button class="btn small" onclick="doFerir()">🔪 Ferir alvo</button></div>
+            <div id="ferir-resolution" class="dice-result"></div>
+          </div>
+
+          <div class="action-card">
+            <h4>Mutilar</h4>
+            <p>Disponível ao Ferir atingir 6+: descarte o dado, ganhe 4 PH e force +3 Sequela na alvo (em vez de matá-la).</p>
+            <div class="row"><button class="btn small" id="btn-mutilar" onclick="doMutilar()" disabled>🪓 Mutilar</button></div>
+          </div>
+
+          <div class="action-card">
+            <h4>Escapar</h4>
+            <p>Encerra o encontro e ganha 1 dado para a pilha da Diretora.</p>
+            <div class="row"><button class="btn small" onclick="doEscapar()">🚪 Escapar</button></div>
+          </div>
+
+          <div class="action-card">
+            <h4>Dificultar</h4>
+            <p>No começo de um encontro, aumente as Etapas de Fuga em 1 por dado, ao custo de 4 PH por dado.</p>
+            <div class="row">
+              <input type="number" class="num-input" id="dificultar-n" value="1" min="1" style="width:60px;">
+              <button class="btn small" onclick="doDificultar()">⛔ Aplicar Dificultar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Ações Únicas <small style="font-size:.7rem;color:var(--grey);">(escolha 2 — uma por Ameaça)</small></h2>
+          <p class="note" style="font-size:.8rem;">Usam a Sobrevivente alvo selecionada acima. Lista mestra do livro — sua Diretora normalmente só tem acesso a 2 destas por vez.</p>
+          <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;margin-bottom:8px;"><input type="checkbox" id="cena-suspense-check"> Cena de Suspense (Destruir/Incapacitar ficam grátis)</label>
+          <div id="acoes-unicas-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Poderes Especiais <small style="font-size:.7rem;color:var(--grey);">(gerais, escolha 1)</small></h2>
+          <div class="row" style="margin-bottom:8px;">
+            <label class="note" style="font-size:.8rem;">Intérpretes na mesa (p/ Banho de Sangue): </label>
+            <input type="number" class="num-input" id="banho-n" value="3" min="1" style="width:55px;">
+            <label class="note" style="font-size:.8rem;margin-left:10px;">Marcador (p/ Sua Hora Chegou): </label>
+            <select id="hora-marcador"><option value="infeccao">Infecção</option><option value="outro">Outro Marcador</option></select>
+          </div>
+          <div id="poderes-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2>PH — Intento Horrível</h2>
+          <table class="ref-table" id="ph-table"></table>
+        </div>
+
+        <div class="panel">
+          <h2>Painel de Vigilância</h2>
+          <p class="note">Espelha as Sobreviventes criadas na aba CH.2.</p>
+          <div class="wall" id="wall"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DADOS ============ -->
+  <section id="tab-dados" class="tab">
+    <div class="panel diceroller">
+      <h2>Rolador de Dados</h2>
+      <p class="note">Dados d6 — dificuldade padrão de BRUTAL é 4: qualquer dado ≥4 (borda verde) é Sucesso; abaixo é Falha (seria Sacrificado ou Descartado conforme a cena).</p>
+      <div class="cta-row" style="justify-content:center;">
+        <label class="note">Quantidade: </label>
+        <input type="number" class="pool-input" id="dice-n" value="3" min="1" max="20">
+        <button class="btn" onclick="rollGeneric()">🎲 Rolar</button>
+      </div>
+      <div class="dice-results" id="dice-results"></div>
+      <div class="dice-sum" id="dice-sum"></div>
+      <div class="log-panel" id="dice-log" style="margin-top:18px;text-align:left;"><div class="entry">Histórico de rolagens...</div></div>
+    </div>
+  </section>
+
+  <!-- ============ LIVRO ============ -->
+  <section id="tab-livro" class="tab">
+    <div class="panel">
+      <h2>Livro de Regras</h2>
+      <div class="pdf-toolbar">
+        <a class="btn small ghost" href="brutal-livro-de-regras.pdf" target="_blank" rel="noopener">↗️ Abrir em nova aba</a>
+        <span class="note" style="font-size:.82rem;">Use os controles do próprio leitor de PDF do navegador para passar de página, buscar texto ou ir direto ao Sumário (página 1).</span>
+      </div>
+      <div class="pdf-frame-wrap">
+        <iframe id="pdf-frame" src="brutal-livro-de-regras.pdf" title="Livro de Regras BRUTAL"></iframe>
+      </div>
+      <p class="note" style="margin-top:10px;font-size:.8rem;">Se a página acima aparecer em branco, seu navegador pode estar bloqueando a visualização embutida de PDF — use o botão "Abrir em nova aba". Mantenha o arquivo brutal-livro-de-regras.pdf na mesma pasta deste HTML.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="tape-bar"><div class="fill"></div></div>
+  <div class="credits">FITA Nº 003 ▮ BRUTAL RPG — PAINEL DE AUTOMAÇÃO NÃO-OFICIAL ▮ FEITO PARA SUA MESA</div>
+  <div class="iorow">
+    <button class="btn small ghost" onclick="linkSaveFile()">🔗 Vincular salvamento automático</button>
+    <button class="btn small ghost" onclick="exportAll()">💾 Exportar sessão</button>
+    <button class="btn small ghost" onclick="document.getElementById('importFile').click()">📂 Importar sessão</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAll(event)">
+    <button class="btn small ghost" onclick="window.print()">🖨️ Imprimir Escudo do Mestre</button>
+  </div>
+</footer>
+
+<script>
+/* ===================================================================
+   ESTADO
+=================================================================== */
+const DICE_MAX = 6; // limite SÓ das sobreviventes — a Diretora não tem limite
+
+const ATTR_DEFS = [
+  {key:'carisma', label:'Carisma', emoji:'🎭'},
+  {key:'forca', label:'Força', emoji:'💪'},
+  {key:'agilidade', label:'Agilidade', emoji:'🏃'},
+  {key:'vigor', label:'Vigor', emoji:'❤️'},
+  {key:'astucia', label:'Astúcia', emoji:'🧠'}
+];
+
+const VANTAGENS_OFICIAIS = [
+  {id:'v_cuidar', nome:'Cuidar de Feridas', esp:null, tipo:'variavel', custo:0, umaPorEncontro:true, efeito:'cuidar', desc:'Fora de encontro: gaste quanto PT quiser para reduzir sua Ferida nesse valor (nunca abaixo da Sequela atual).'},
+  {id:'v_tomarjeito', nome:'Tomar Jeito', esp:null, tipo:'fixo', custo:3, umaPorEncontro:false, efeito:'flag', desc:'Fora de encontro: recupere uma especialidade incapacitada (sua ou de outra sobrevivente) — aplique narrativamente.'},
+  {id:'v_choque', nome:'Choque de Realidade', esp:null, tipo:'fixo', custo:6, umaPorEncontro:false, efeito:'choque', desc:'Fora de encontro: compre 1 dado a mais para sua pilha (máx. 6). Concede automaticamente 1 PH à Diretora.'},
+  {id:'v_adrenalina', nome:'Adrenalina', esp:'vigor', tipo:'fixo', custo:2, umaPorEncontro:true, efeito:'adrenalina', desc:'Reduz sua Ferida em 1 (nunca abaixo da Sequela). Uma vez por encontro.'},
+  {id:'v_cacar', nome:'Caçar Recursos', esp:'astucia', tipo:'fixo', custo:3, umaPorEncontro:false, efeito:'recurso', desc:'Recebe +1 Recurso novo.'},
+  {id:'v_preparar', nome:'Preparar para a Próxima', esp:'agilidade', tipo:'fixo', custo:3, umaPorEncontro:true, efeito:'flag', desc:'Garante 1 Dado de Fuga extra no próximo teste de Vazar Dali. Uma vez por encontro.'},
+  {id:'v_naoespera', nome:'Ele Não Espera por Mim', esp:'forca', tipo:'fixo', custo:3, umaPorEncontro:true, efeito:'flag', desc:'Garante 1 sucesso automático no próximo teste de Partir para Cima. Uma vez por encontro.'},
+  {id:'v_ombro', nome:'Ombro Amigo', esp:'carisma', tipo:'variavel', custo:0, umaPorEncontro:true, efeito:'ombro', desc:'Gaste uma quantia em PT para doar a mesma quantia a outra sobrevivente.'}
+];
+
+const ACOES_UNICAS = [
+  {nome:'Acidentar', custo:4, desc:'Fora de encontro, quando a alvo falhar em um Teste de Susto do grupo: use Ferir nela.', efeito:'acidentar'},
+  {nome:'Amaldiçoar', custo:3, desc:'Insira um Dado Marcador oculto (inicia em 1, "Maldição") em um Recurso da alvo.', efeito:'amaldicoar'},
+  {nome:'Destruir', custo:4, desc:'Destrua um Recurso da alvo (grátis em Cena de Suspense, ou ao usar Ferir num encontro).', efeito:'destruir'},
+  {nome:'Devorar', custo:0, desc:'Quando a alvo anunciar um resultado 6, ganhe 1 PH (ela mantém o sucesso).', efeito:'devorar'},
+  {nome:'Incapacitar', custo:4, desc:'Ao ferir, incapacite 1 especialidade da alvo (grátis em Cena de Suspense). Controle narrativamente até Tomar Jeito.', efeito:null},
+  {nome:'Infectar', custo:4, desc:'Entregue um Dado Marcador de Infecção (inicia em 1) à alvo.', efeito:'infectar'},
+  {nome:'Possuir', custo:0, desc:'Entregue um Dado Marcador de Possessão (inicia em 1, sobe a cada falha da alvo; em 6 você pode Matar através dela).', efeito:'possuir'},
+  {nome:'Segurar', custo:5, desc:'Ao ferir sem matar, imobilize a alvo (sem Dados de Fuga; +1 Ferida por turno enquanto presa).', efeito:null},
+  {nome:'Restringir', custo:0, desc:'Entregue um Dado Marcador de Restrição (inicia em 3; dificuldade padrão +1 enquanto ativo).', efeito:'restringir'}
+];
+
+const PODERES_ESPECIAIS = [
+  {nome:'Você Já Sofreu o Suficiente', custo:2, desc:'Ao matar quem tem menos de 3 dados, a próxima Matar descarta só 1 dado (em vez de 2). Registro manual.', efeito:null},
+  {nome:'Eu Vejo Cada Passo Seu', custo:2, desc:'Uma vez por encontro, ao ver uma falha, rouba 1 dado da alvo para a Diretora.', efeito:'roubarDado'},
+  {nome:'Banho de Sangue', custo:'variavel', desc:'Na 1ª vez que matar no encontro: 2PH por Intérprete presente — descarta 1 dado de todas as vivas.', efeito:'banhoSangue'},
+  {nome:'Corte Profundo', custo:2, desc:'Ao ferir, adiciona +1 na Ferida da alvo.', efeito:'corteProfundo'},
+  {nome:'Jumpscare', custo:2, desc:'No início de um encontro, força Teste de Susto em todas sem gastar usos de Assustar.', efeito:'jumpscare'},
+  {nome:'Trauma', custo:3, desc:'Ao usar Escapar, incapacita todas as especialidades da alvo. Controle narrativamente.', efeito:null},
+  {nome:'Isso Vai Deixar Marca', custo:4, desc:'Uma vez por encontro, ao ferir, +1 Sequela extra na alvo.', efeito:'sequelaExtra'},
+  {nome:'Ataque do Coração', custo:3, desc:'Uma vez por encontro, antes de um Teste de Susto: falhas vão para a Diretora em vez de descartadas.', efeito:'ataqueCoracao'},
+  {nome:'Surpresa!', custo:6, desc:'Move sua iniciativa para o primeiro lugar (sem Matar nesse 1º turno). Registro manual.', efeito:null},
+  {nome:'Eu Voltarei', custo:3, desc:'Use Escapar fora do seu turno. Registro manual.', efeito:null},
+  {nome:'Sua Hora Chegou', custo:3, desc:'Ao iniciar um Encontro, +1 num Dado Marcador na mesa (exceto Ferida) — escolha acima.', efeito:'horaChegou'},
+  {nome:'Não Há Saída', custo:4, desc:'No fim do seu turno, transforma um Dado de Fuga de alguém em dado comum. Registro manual.', efeito:null},
+  {nome:'Cansei de Brincar', custo:5, desc:'Transforma um Caminho Armadilha em Caminho Mortal (Suspense). Registro manual.', efeito:null},
+  {nome:'Mudança de Planos', custo:5, desc:'Ao terminar um Encontro, troca uma Ação Única por outra da mesma Ameaça. Registro manual.', efeito:null},
+  {nome:'Fim da Esperança', custo:5, desc:'Mantém 1 passo oculto na 1ª rodada de uma Cena de Suspense. Registro manual.', efeito:null},
+  {nome:'Caiam na Teia', custo:5, desc:'1x por sessão, ativa uma qualidade negativa no cenário durante um encontro. Registro manual.', efeito:null},
+  {nome:'Indiferença Perturbadora', custo:2, desc:'Ignora 1 qualidade neutra para a Diretora por 1 turno. Registro manual.', efeito:null}
+];
+
+let state = {
+  survivors: [],
+  catalogo: [],
+  director: {
+    nome:'', ameaca1:'', ameaca2:'', aparencia:'', habpassiva:'',
+    pontosHorror:0, etapasFuga:3, dicePool:0,
+    armadilhas:[false,false,false,false],
+    assustarMax:5, assustarRestantes:5,
+    pendingMutilarTarget:null,
+    ataqueCoracaoAtivo:false,
+    phRows:[
+      {desc:'Uma Sobrevivente morre durante uma Cena de Suspense', valor:5, fixo:true},
+      {desc:'Todas as Sobreviventes tentam escapar no primeiro turno', valor:4, fixo:true},
+      {desc:'A Sobrevivente cai em uma armadilha', valor:2, fixo:true},
+      {desc:'Pelo menos uma Sobrevivente falha em um Teste de Susto', valor:1, fixo:true},
+      {desc:'Um Intérprete usa a vantagem Choque de Realidade', valor:1, fixo:true},
+      {desc:'Cada Sobrevivente que saiu ferida de um encontro', valor:1, fixo:true},
+      {desc:'Uma Sobrevivente morre durante um encontro', valor:1, fixo:true},
+      {desc:'Sobreviventes se beijam', valor:1, fixo:true},
+      {desc:'', valor:1, fixo:false},
+      {desc:'', valor:1, fixo:false}
+    ]
+  },
+  log:[]
+};
+let survIdSeq = 1;
+let catalogIdSeq = 1;
+
+function rollD6(){ return 1 + Math.floor(Math.random()*6); }
+function uid(){ return 's' + (survIdSeq++); }
+function escapeHtml(str){ return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+
+function pipPattern(v){
+  const layout = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
+  const positions = layout[v]||[];
+  let html='';
+  for(let i=0;i<9;i++){ html += '<div class="pip" style="visibility:'+(positions.includes(i)?'visible':'hidden')+'"></div>'; }
+  return html;
+}
+function blankDieHTML(){ return '<div class="die"></div>'; }
+function valueDieHTML(value, cls){ return '<div class="die '+(cls||'')+'"><div class="pips">'+pipPattern(value)+'</div></div>'; }
+function barHTML(value, max, colorClass){
+  let html='';
+  for(let i=0;i<max;i++){ html += '<div class="bar-pip '+(i<value?('filled '+colorClass):'')+'"></div>'; }
+  return html;
+}
+
+/* ===================================================================
+   NAV / TABS
+=================================================================== */
+document.querySelectorAll('nav.channel-nav button').forEach(btn=>{
+  btn.addEventListener('click', ()=>goTab(btn.dataset.tab));
+});
+function goTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('nav.channel-nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelector('nav.channel-nav button[data-tab="'+name+'"]').classList.add('active');
+  glitchPulse();
+  if(name==='mestre'){ refreshTargetOptions(); renderWall(); renderCatalogList(); renderAcoesUnicas(); renderPoderes(); }
+}
+function glitchPulse(){
+  document.querySelectorAll('.glitchbar').forEach(g=>g.remove());
+  const bar=document.createElement('div');
+  bar.className='glitchbar';
+  bar.style.top=(Math.random()*90)+'vh';
+  document.body.appendChild(bar);
+  bar.style.transition='opacity .25s';
+  bar.style.opacity='.6';
+  setTimeout(()=>{bar.style.opacity='0';},120);
+  setTimeout(()=>bar.remove(),400);
+}
+
+/* ===================================================================
+   BOOT + TIMECODE
+=================================================================== */
+function dismissBoot(userGesture){
+  const b=document.getElementById('boot');
+  if(b){ b.classList.add('hide'); setTimeout(()=>b.remove(),900); }
+  if(userGesture) startAmbientAudio();
+}
+setTimeout(()=>dismissBoot(false), 4500);
+let secs=0;
+setInterval(()=>{
+  secs++;
+  const h=String(Math.floor(secs/3600)).padStart(2,'0');
+  const m=String(Math.floor((secs%3600)/60)).padStart(2,'0');
+  const s=String(secs%60).padStart(2,'0');
+  document.getElementById('timecode').textContent = h+':'+m+':'+s;
+}, 1000);
+
+/* ===================================================================
+   ÁUDIO AMBIENTE
+=================================================================== */
+let audioCtx=null, hissGain=null, muted=false, audioStarted=false;
+function startAmbientAudio(){
+  if(audioStarted) return;
+  try{
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const bufferSize = 2*audioCtx.sampleRate;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<bufferSize;i++){ data[i] = Math.random()*2-1; }
+    const noiseSource = audioCtx.createBufferSource();
+    noiseSource.buffer = buffer; noiseSource.loop = true;
+    const bandpass = audioCtx.createBiquadFilter();
+    bandpass.type='bandpass'; bandpass.frequency.value=1400; bandpass.Q.value=0.5;
+    hissGain = audioCtx.createGain(); hissGain.gain.value=0.03;
+    noiseSource.connect(bandpass).connect(hissGain).connect(audioCtx.destination);
+    noiseSource.start();
+    const humOsc = audioCtx.createOscillator();
+    humOsc.type='sine'; humOsc.frequency.value=60;
+    const humGain = audioCtx.createGain(); humGain.gain.value=0.012;
+    humOsc.connect(humGain).connect(audioCtx.destination);
+    humOsc.start();
+    setInterval(()=>{
+      if(muted || !audioCtx) return;
+      if(Math.random()<0.3){
+        const pop = audioCtx.createOscillator();
+        const popGain = audioCtx.createGain();
+        pop.frequency.value = 200+Math.random()*500;
+        const t0=audioCtx.currentTime;
+        popGain.gain.setValueAtTime(0.05,t0);
+        popGain.gain.exponentialRampToValueAtTime(0.0001, t0+0.08);
+        pop.connect(popGain).connect(audioCtx.destination);
+        pop.start(t0); pop.stop(t0+0.1);
+      }
+    }, 1000);
+    audioStarted = true;
+  }catch(e){ console.warn('Áudio ambiente indisponível.', e); }
+}
+function toggleMute(){
+  muted = !muted;
+  if(hissGain) hissGain.gain.value = muted?0:0.03;
+  document.getElementById('mutebtn').textContent = muted ? '🔇' : '🔊';
+  if(!audioStarted) startAmbientAudio();
+}
+
+/* ===================================================================
+   SALVAMENTO
+=================================================================== */
+let fileHandle=null, dirty=false, writeTimer=null;
+function updateSaveStatus(){
+  const el=document.getElementById('savestatus');
+  if(fileHandle){ el.textContent = dirty ? 'salvando…' : 'salvo em arquivo'; }
+  else{ el.textContent = dirty ? 'alterações não salvas' : 'memória apenas'; }
+}
+function markDirty(){
+  dirty=true; updateSaveStatus();
+  if(fileHandle){ clearTimeout(writeTimer); writeTimer=setTimeout(writeLinkedFile, 900); }
+}
+async function writeLinkedFile(){
+  if(!fileHandle) return;
+  try{
+    const writable = await fileHandle.createWritable();
+    await writable.write(JSON.stringify(state,null,2));
+    await writable.close();
+    dirty=false; updateSaveStatus();
+  }catch(e){ console.error('Falha ao salvar arquivo vinculado', e); }
+}
+async function linkSaveFile(){
+  if(!('showSaveFilePicker' in window)){
+    alert('Esse navegador (ou o preview dentro do chat) não permite vincular salvamento automático.\n\nBaixe este HTML e abra-o direto no navegador (fora do Claude), em Chrome ou Edge. Por enquanto, use Exportar/Importar.');
+    return;
+  }
+  try{
+    fileHandle = await window.showSaveFilePicker({suggestedName:'brutal-rpg-sessao.json', types:[{description:'JSON', accept:{'application/json':['.json']}}]});
+    await writeLinkedFile();
+    logEvent('Arquivo de salvamento automático vinculado.');
+  }catch(e){ /* cancelado */ }
+}
+
+/* ===================================================================
+   SOBREVIVENTES
+=================================================================== */
+function addSurvivor(){
+  state.survivors.push({
+    id: uid(),
+    identidade:'', arquetipo:'',
+    atributos:{forca:false,agilidade:false,astucia:false,vigor:false,carisma:false},
+    ferida:0, sequela:0, infeccao:0,
+    outroMarcadorLabel:'Outro Marcador', outroMarcador:0,
+    dicePool:3, tensao:0, recursos:0,
+    apegos:{item:'', relacao:'', desejo:''},
+    usosVantagem:{}, flagsAtivos:[],
+    habilidade:'', inventario:'',
+    status:'viva'
+  });
+  renderSurvivors(); refreshTargetOptions(); renderWall(); markDirty();
+  goTab('sobreviventes');
+}
+function findSurvivor(id){ return state.survivors.find(s=>s.id===id); }
+function removeSurvivor(id){
+  if(!confirm('Remover esta sobrevivente da fita?')) return;
+  state.survivors = state.survivors.filter(s=>s.id!==id);
+  renderSurvivors(); refreshTargetOptions(); renderWall(); markDirty();
+}
+function duplicateSurvivor(id){
+  const s = findSurvivor(id); if(!s) return;
+  const copy = JSON.parse(JSON.stringify(s));
+  copy.id = uid();
+  copy.identidade = (s.identidade||'Sobrevivente') + ' (cópia)';
+  state.survivors.push(copy);
+  renderSurvivors(); refreshTargetOptions(); renderWall(); markDirty();
+}
+
+function infStage(v){
+  if(v<=0) return 'sem infecção';
+  if(v<2) return 'incipiente';
+  if(v<4) return 'estágio inicial — 1 especialidade incapacitada';
+  if(v<6) return 'estágio avançado — todas especialidades incapacitadas';
+  return 'estágio mortal — sacrifica dados comuns no início de cada cena';
+}
+
+function vantagemRowHTML(s, v, homebrew){
+  const locked = v.esp && !s.atributos[v.esp];
+  const used = v.umaPorEncontro && s.usosVantagem[v.id];
+  const custoDisplay = v.tipo==='fixo' ? v.custo : '?';
+  let ctrl='';
+  if(v.tipo==='variavel'){
+    if(v.efeito==='ombro'){
+      const others = state.survivors.filter(x=>x.id!==s.id && x.status!=='morta');
+      ctrl = '<select id="amtsel-'+s.id+'-'+v.id+'">'+(others.length? others.map(o=>'<option value="'+o.id+'">'+escapeHtml(o.identidade||'Sobrevivente')+'</option>').join('') : '<option value="">—</option>')+'</select>'
+        +'<input id="amt-'+s.id+'-'+v.id+'" type="number" min="0" max="10" value="1">';
+    } else {
+      ctrl = '<input id="amt-'+s.id+'-'+v.id+'" type="number" min="0" max="6" value="1">';
+    }
+  }
+  const disabled = locked || used || (v.tipo==='fixo' && s.tensao<v.custo);
+  const espTag = v.esp ? ' <span class="esp-tag">'+(ATTR_DEFS.find(a=>a.key===v.esp)||{label:v.esp}).label+'</span>' : '';
+  const fn = homebrew ? 'usarVantagemHomebrew' : 'usarVantagem';
+  return '<div class="shop-item'+(locked?' locked':'')+'">'
+    +'<div class="si-info"><b>'+escapeHtml(v.nome)+'</b> <span class="valpill">'+custoDisplay+' PT</span>'+espTag+'<span class="si-desc">'+escapeHtml(v.desc)+(locked?' — requer especialidade.':'')+(used?' — já usada nesta cena.':'')+'</span></div>'
+    +'<div class="si-buy">'+ctrl+'<button class="icon-btn" '+(disabled?'disabled':'')+' onclick="'+fn+'(\''+s.id+'\',\''+v.id+'\')">Usar</button></div>'
+  +'</div>';
+}
+
+function survivorCardHTML(s){
+  const dead = s.status==='morta';
+  let attrHTML = ATTR_DEFS.map(a=>{
+    const on = s.atributos[a.key];
+    return '<div class="attr-box '+(on?'on':'')+'" onclick="toggleAttr(\''+s.id+'\',\''+a.key+'\')" title="'+a.label+' — clique para marcar/desmarcar Especialidade">'
+      +'<span class="emoji">'+a.emoji+'</span><label>'+a.label+'</label></div>';
+  }).join('');
+
+  let diceHTML = ''; for(let i=0;i<s.dicePool;i++) diceHTML += blankDieHTML();
+
+  const shopOficial = VANTAGENS_OFICIAIS.map(v=>vantagemRowHTML(s,v,false)).join('');
+  const shopHomebrew = state.catalogo.map(v=>vantagemRowHTML(s,v,true)).join('');
+
+  const flagsHTML = (s.flagsAtivos||[]).map((f,i)=>'<span class="flagtag">'+escapeHtml(f)+' <button onclick="removeFlag(\''+s.id+'\','+i+')">✕</button></span>').join('');
+
+  return (
+  '<div class="paper surv-card '+(dead?'dead':'')+'" data-id="'+s.id+'">'
+    +'<div class="card-head">'
+      +'<h3 style="color:var(--paper-ink);font-family:\'Butcherman\',cursive;margin:0;">'+(s.identidade||'Sem nome')+'</h3>'
+      +'<div class="tools">'
+        +'<button class="icon-btn" title="Duplicar" onclick="duplicateSurvivor(\''+s.id+'\')">⎘</button>'
+        +'<button class="icon-btn" title="Reviver/Matar" onclick="toggleStatus(\''+s.id+'\')">'+(dead?'❤️':'💀')+'</button>'
+        +'<button class="icon-btn" title="Remover" onclick="removeSurvivor(\''+s.id+'\')">✕</button>'
+      +'</div>'
+    +'</div>'
+    +'<div class="field-pair">'
+      +'<div><label>Identidade</label><input type="text" value="'+escapeHtml(s.identidade)+'" oninput="updateSurvField(\''+s.id+'\',\'identidade\',this.value)"></div>'
+      +'<div><label>Arquétipo</label><input type="text" list="arquetipos-list" value="'+escapeHtml(s.arquetipo)+'" oninput="updateSurvField(\''+s.id+'\',\'arquetipo\',this.value)"></div>'
+    +'</div>'
+
+    +'<div class="section-label"><span>Atributos (Especialidade)</span></div>'
+    +'<div class="attr-grid">'+attrHTML+'</div>'
+
+    +'<div class="section-label"><span>🩸 Ferida</span><span>'+s.ferida+'/6'+(s.ferida>=6?' — MORTE':'')+'</span></div>'
+    +'<div class="bar-row">'+barHTML(s.ferida,6,'f-ferida')+'<div class="mini-stepper"><button onclick="adjFerida(\''+s.id+'\',-1)">−</button><button onclick="adjFerida(\''+s.id+'\',1)">+</button></div></div>'
+
+    +'<div class="section-label"><span>🦴 Sequela</span><span>'+s.sequela+'/5</span></div>'
+    +'<div class="bar-row">'+barHTML(s.sequela,5,'f-sequela')+'<div class="mini-stepper"><button onclick="adjSequela(\''+s.id+'\',-1)">−</button><button onclick="adjSequela(\''+s.id+'\',1)">+</button></div></div>'
+
+    +'<div class="section-label"><span>🦠 Infecção</span><span>'+s.infeccao+'/6</span></div>'
+    +'<div class="bar-row">'+barHTML(s.infeccao,6,'f-infeccao')+'<div class="mini-stepper"><button onclick="adjInfeccao(\''+s.id+'\',-1)">−</button><button onclick="adjInfeccao(\''+s.id+'\',1)">+</button></div></div>'
+    +'<div class="stage-note">'+infStage(s.infeccao)+'</div>'
+
+    +'<div class="section-label"><input class="mlabel-edit" style="background:transparent;border:none;font-family:\'Special Elite\',monospace;font-size:.85rem;color:var(--paper-ink);width:60%;" value="'+escapeHtml(s.outroMarcadorLabel)+'" oninput="updateOutroLabel(\''+s.id+'\',this.value)"><span>'+s.outroMarcador+'/6</span></div>'
+    +'<div class="bar-row">'+barHTML(s.outroMarcador,6,'f-outro')+'<div class="mini-stepper"><button onclick="adjOutro(\''+s.id+'\',-1)">−</button><button onclick="adjOutro(\''+s.id+'\',1)">+</button></div></div>'
+
+    +'<div class="section-label"><span>Pilha de Dados</span><span>'+s.dicePool+'/'+DICE_MAX+'</span></div>'
+    +'<div class="dice-row">'
+      +'<div class="dice-stack">'+diceHTML+'</div>'
+      +'<button class="icon-btn" '+(s.dicePool>=DICE_MAX?'disabled':'')+' onclick="diceAdd(\''+s.id+'\',1)">+1</button>'
+      +'<button class="icon-btn" '+(s.dicePool<=0?'disabled':'')+' onclick="diceAdd(\''+s.id+'\',-1)">−1</button>'
+      +'<button class="icon-btn" onclick="rollSurvDice(\''+s.id+'\')">🎲 Rolar</button>'
+    +'</div>'
+    +'<div class="dice-result" id="diceres-'+s.id+'"></div>'
+
+    +'<div class="section-label"><span>⚡ Pontos de Tensão</span><span>máx. 10</span></div>'
+    +'<div class="tension-box"><span>Moeda das Vantagens</span><div style="display:flex;align-items:center;gap:8px;">'
+      +'<button onclick="adjTensao(\''+s.id+'\',-1)">−</button><span class="val">'+s.tensao+'</span><button onclick="adjTensao(\''+s.id+'\',1)">+</button>'
+    +'</div></div>'
+
+    +'<div class="section-label"><span>🔧 Recursos</span></div>'
+    +'<div class="tension-box"><span>Itens/usos disponíveis (1-3 usos cada)</span><div style="display:flex;align-items:center;gap:8px;">'
+      +'<button onclick="adjRecursos(\''+s.id+'\',-1)">−</button><span class="val">'+s.recursos+'</span><button onclick="adjRecursos(\''+s.id+'\',1)">+</button>'
+    +'</div></div>'
+
+    +'<div class="section-label"><span>🧷 Apegos</span></div>'
+    +'<div class="apego-row"><input type="text" placeholder="Item Icônico" value="'+escapeHtml(s.apegos.item)+'" oninput="updateApego(\''+s.id+'\',\'item\',this.value)"><button class="icon-btn" title="Trouxe em cena" onclick="apegoReward(\''+s.id+'\',1)">+1 PT</button></div>'
+    +'<div class="apego-row"><input type="text" placeholder="Relação Afetiva" value="'+escapeHtml(s.apegos.relacao)+'" oninput="updateApego(\''+s.id+'\',\'relacao\',this.value)"><button class="icon-btn" title="Cena com a relação" onclick="apegoReward(\''+s.id+'\',2)">+2 PT</button></div>'
+    +'<div class="apego-row"><input type="text" placeholder="Desejo Obscuro" value="'+escapeHtml(s.apegos.desejo)+'" oninput="updateApego(\''+s.id+'\',\'desejo\',this.value)"><button class="icon-btn" title="Revelou o desejo" onclick="apegoReward(\''+s.id+'\',3)">+3 PT</button></div>'
+
+    +'<div class="section-label"><span>🛍️ Vantagens (oficiais)</span><span style="font-size:.7rem;">só fora de Encontro</span></div>'
+    +'<div class="vantagens-shop">'+shopOficial+'</div>'
+    +(state.catalogo.length ? '<div class="section-label"><span>🛍️ Vantagens extras (homebrew)</span></div><div class="vantagens-shop">'+shopHomebrew+'</div>' : '')
+    +'<div class="flagtags">'+flagsHTML+'</div>'
+
+    +'<div class="field-pair" style="margin-top:10px;">'
+      +'<div><label>Habilidade do Arquétipo</label><textarea oninput="updateSurvField(\''+s.id+'\',\'habilidade\',this.value)">'+escapeHtml(s.habilidade)+'</textarea></div>'
+      +'<div><label>Inventário</label><textarea oninput="updateSurvField(\''+s.id+'\',\'inventario\',this.value)">'+escapeHtml(s.inventario)+'</textarea></div>'
+    +'</div>'
+  +'</div>'
+  );
+}
+
+function renderSurvivors(){
+  const list = document.getElementById('survivors-list');
+  list.innerHTML = state.survivors.map(survivorCardHTML).join('');
+  document.getElementById('survcount').textContent = state.survivors.length
+    ? state.survivors.length + ' sobrevivente(s) na fita.' : 'Nenhuma sobrevivente ainda.';
+}
+function updateSurvField(id, field, value){
+  const s = findSurvivor(id); if(!s) return;
+  s[field] = value; markDirty();
+  if(field==='identidade'){
+    const card = document.querySelector('.surv-card[data-id="'+id+'"] h3');
+    if(card) card.textContent = value || 'Sem nome';
+    refreshTargetOptions(); renderWall();
+  }
+}
+function toggleAttr(id, key){
+  const s = findSurvivor(id); if(!s) return;
+  s.atributos[key] = !s.atributos[key];
+  renderSurvivors(); markDirty();
+}
+function toggleStatus(id){
+  const s = findSurvivor(id); if(!s) return;
+  s.status = (s.status==='morta') ? 'viva' : 'morta';
+  renderSurvivors(); renderWall(); markDirty();
+}
+function diceAdd(id, delta){
+  const s = findSurvivor(id); if(!s) return;
+  s.dicePool = clamp(s.dicePool+delta, 0, DICE_MAX);
+  renderSurvivors(); markDirty();
+}
+function rollSurvDice(id){
+  const s = findSurvivor(id); if(!s) return;
+  if(s.dicePool<=0){ document.getElementById('diceres-'+id).textContent='Sem dados para rolar.'; return; }
+  const rolls=[]; for(let i=0;i<s.dicePool;i++) rolls.push(rollD6());
+  const sucessos = rolls.filter(r=>r>=4).length;
+  document.getElementById('diceres-'+id).textContent = 'Resultado: '+rolls.join(', ')+'  ('+sucessos+' sucesso(s) — dificuldade 4)';
+}
+function adjFerida(id, d){
+  const s=findSurvivor(id); if(!s) return;
+  s.ferida = clamp(s.ferida+d, 0, 6);
+  if(s.ferida>=6) s.status='morta';
+  renderSurvivors(); renderWall(); markDirty();
+}
+function adjSequela(id, d){
+  const s=findSurvivor(id); if(!s) return;
+  s.sequela = clamp(s.sequela+d, 0, 5);
+  if(s.ferida < s.sequela) s.ferida = s.sequela;
+  renderSurvivors(); markDirty();
+}
+function adjInfeccao(id, d){
+  const s=findSurvivor(id); if(!s) return;
+  s.infeccao = clamp(s.infeccao+d, 0, 6);
+  renderSurvivors(); markDirty();
+}
+function adjOutro(id, d){
+  const s=findSurvivor(id); if(!s) return;
+  s.outroMarcador = clamp(s.outroMarcador+d, 0, 6);
+  renderSurvivors(); markDirty();
+}
+function updateOutroLabel(id, value){
+  const s=findSurvivor(id); if(!s) return;
+  s.outroMarcadorLabel = value; markDirty();
+}
+function adjTensao(id, d){
+  const s=findSurvivor(id); if(!s) return;
+  s.tensao = clamp(s.tensao+d, 0, 10);
+  renderSurvivors(); markDirty();
+}
+function adjRecursos(id, d){
+  const s=findSurvivor(id); if(!s) return;
+  s.recursos = Math.max(0, s.recursos+d);
+  renderSurvivors(); markDirty();
+}
+function updateApego(id, key, value){
+  const s=findSurvivor(id); if(!s) return;
+  s.apegos[key]=value; markDirty();
+}
+function apegoReward(id, pts){
+  const s=findSurvivor(id); if(!s) return;
+  s.tensao = clamp(s.tensao+pts,0,10);
+  logEvent('🧷 '+(s.identidade||'Sobrevivente')+' usou um Apego: +'+pts+' PT.');
+  renderSurvivors(); markDirty();
+}
+function removeFlag(id, idx){
+  const s=findSurvivor(id); if(!s) return;
+  s.flagsAtivos.splice(idx,1);
+  renderSurvivors(); markDirty();
+}
+
+function usarVantagemEfeito(s, v, custo){
+  if(v.efeito==='choque'){
+    s.dicePool = clamp(s.dicePool+1,0,6);
+    state.director.pontosHorror += 1;
+    document.getElementById('ph-num') && (document.getElementById('ph-num').textContent = state.director.pontosHorror);
+    logEvent('🎲 '+(s.identidade||'Sobrevivente')+' usou Choque de Realidade: +1 dado; Diretora +1 PH.');
+  } else if(v.efeito==='adrenalina'){
+    s.ferida = Math.max(s.sequela, s.ferida-1);
+    logEvent('💉 '+(s.identidade||'Sobrevivente')+' usou Adrenalina: Ferida -1.');
+  } else if(v.efeito==='recurso'){
+    s.recursos = (s.recursos||0)+1;
+    logEvent('🔧 '+(s.identidade||'Sobrevivente')+' usou Caçar Recursos: +1 Recurso.');
+  } else if(v.efeito==='cuidar'){
+    s.ferida = Math.max(s.sequela, s.ferida-custo);
+    logEvent('🩹 '+(s.identidade||'Sobrevivente')+' usou Cuidar de Feridas: Ferida -'+custo+'.');
+  } else if(v.efeito==='ombro'){
+    const targetId = document.getElementById('amtsel-'+s.id+'-'+v.id).value;
+    const target = findSurvivor(targetId);
+    if(target){ target.tensao = clamp(target.tensao+custo,0,10); logEvent('🤝 '+(s.identidade||'Sobrevivente')+' deu '+custo+' PT a '+(target.identidade||'outra sobrevivente')+' (Ombro Amigo).'); }
+  } else {
+    s.flagsAtivos = s.flagsAtivos||[];
+    s.flagsAtivos.push(v.nome);
+    logEvent('✅ '+(s.identidade||'Sobrevivente')+' usou '+v.nome+'.');
+  }
+}
+function usarVantagem(sid, vid){
+  const s=findSurvivor(sid); if(!s) return;
+  const v = VANTAGENS_OFICIAIS.find(x=>x.id===vid); if(!v) return;
+  if(v.esp && !s.atributos[v.esp]) return;
+  if(v.umaPorEncontro && s.usosVantagem[vid]) return;
+  const custo = v.tipo==='fixo' ? v.custo : Math.max(0, parseInt(document.getElementById('amt-'+sid+'-'+vid).value)||0);
+  if(s.tensao < custo) return;
+  s.tensao -= custo;
+  if(v.umaPorEncontro) s.usosVantagem[vid]=true;
+  usarVantagemEfeito(s, v, custo);
+  renderSurvivors(); markDirty();
+}
+function usarVantagemHomebrew(sid, vid){
+  const s=findSurvivor(sid); if(!s) return;
+  const v = state.catalogo.find(x=>x.id===vid); if(!v) return;
+  const custo = v.custo;
+  if(s.tensao < custo) return;
+  s.tensao -= custo;
+  s.flagsAtivos = s.flagsAtivos||[];
+  s.flagsAtivos.push(v.nome);
+  logEvent('✅ '+(s.identidade||'Sobrevivente')+' usou '+v.nome+' (homebrew, -'+custo+' PT).');
+  renderSurvivors(); markDirty();
+}
+
+/* ===================================================================
+   CATÁLOGO HOMEBREW
+=================================================================== */
+function renderCatalogList(){
+  const el=document.getElementById('catalogo-list');
+  if(!state.catalogo.length){ el.innerHTML='<p class="note">Nenhuma vantagem extra cadastrada.</p>'; return; }
+  el.innerHTML = state.catalogo.map(c=>
+    '<div class="action-card cat-row">'
+      +'<div><b style="color:var(--red2);">'+escapeHtml(c.nome)+'</b> <span class="valpill">'+c.custo+' PT</span><br><span class="note" style="font-size:.82rem;">'+escapeHtml(c.desc)+'</span></div>'
+      +'<button class="icon-btn" onclick="removeCatalogItem(\''+c.id+'\')">✕</button>'
+    +'</div>'
+  ).join('');
+}
+function addCatalogItem(){
+  const nome=document.getElementById('cat-nome').value.trim();
+  const desc=document.getElementById('cat-desc').value.trim();
+  const custo=parseInt(document.getElementById('cat-custo').value)||0;
+  if(!nome) return;
+  state.catalogo.push({id:'vx'+(catalogIdSeq++), nome, desc, custo, esp:null, tipo:'fixo', umaPorEncontro:false, efeito:null});
+  document.getElementById('cat-nome').value=''; document.getElementById('cat-desc').value=''; document.getElementById('cat-custo').value=2;
+  renderCatalogList(); renderSurvivors(); markDirty();
+}
+function removeCatalogItem(id){
+  state.catalogo = state.catalogo.filter(c=>c.id!==id);
+  renderCatalogList(); renderSurvivors(); markDirty();
+}
+
+/* ===================================================================
+   ESCUDO DO MESTRE — campos
+=================================================================== */
+function bindDirField(elId, field){
+  document.getElementById(elId).addEventListener('input', e=>{ state.director[field]=e.target.value; markDirty(); });
+}
+bindDirField('dir-nome','nome');
+bindDirField('dir-ameaca1','ameaca1');
+bindDirField('dir-ameaca2','ameaca2');
+bindDirField('dir-aparencia','aparencia');
+bindDirField('dir-habpassiva','habpassiva');
+
+function aplicarCalculoAmeacas(){
+  const p = clamp(parseInt(document.getElementById('nb-principal').value)||2,2,6);
+  const sec = clamp(parseInt(document.getElementById('nb-secundaria').value)||2,2,6);
+  state.director.dicePool = p+sec;
+  state.director.pontosHorror = p;
+  state.director.etapasFuga = Math.max(p,sec)+1;
+  state.director.assustarMax = Math.max(0, 7-p);
+  state.director.assustarRestantes = state.director.assustarMax;
+  renderAll();
+  logEvent('Calculadora de Ameaças aplicada (NB '+p+' + '+sec+'): '+(p+sec)+' dados, '+p+' PH, Etapa de Fuga '+(Math.max(p,sec)+1)+', Assustar x'+state.director.assustarMax+'.');
+}
+
+function adjPH(delta){
+  state.director.pontosHorror = Math.max(0, state.director.pontosHorror+delta);
+  document.getElementById('ph-num').textContent = state.director.pontosHorror;
+  markDirty();
+}
+function adjCounter(field, delta){
+  const v = Math.max(0, state.director[field]+delta);
+  state.director[field] = v;
+  document.getElementById('val-'+field).textContent = v;
+  markDirty();
+}
+function adjAssustarMax(delta){
+  state.director.assustarMax = Math.max(0, state.director.assustarMax+delta);
+  state.director.assustarRestantes = Math.max(0, Math.min(state.director.assustarRestantes, state.director.assustarMax));
+  updateAssustarUI(); markDirty();
+}
+function updateAssustarUI(){
+  document.getElementById('val-assustarRestantes').textContent = state.director.assustarRestantes+'/'+state.director.assustarMax;
+  document.getElementById('btn-assustar').disabled = state.director.assustarRestantes<=0;
+}
+
+function renderToggles(){
+  const armRow = document.getElementById('armadilhas-row');
+  armRow.innerHTML = state.director.armadilhas.map((v,i)=>
+    '<div class="toggle-chip '+(v?'on':'')+'" onclick="toggleArr(\'armadilhas\','+i+')">🪤</div>'
+  ).join('');
+}
+function toggleArr(field, idx){
+  state.director[field][idx] = !state.director[field][idx];
+  renderToggles(); markDirty();
+}
+
+function renderPhTable(){
+  const rows = state.director.phRows;
+  let html = '<tr><th style="width:50px;">PH</th><th>INTENTO HORRÍVEL</th><th style="width:60px;"></th></tr>';
+  rows.forEach((r,i)=>{
+    if(r.fixo){
+      html += '<tr><td><span class="valpill">'+r.valor+'</span></td><td class="desc">'+escapeHtml(r.desc)+'</td>'
+        +'<td><button class="btn small" onclick="addPH('+i+')">+</button></td></tr>';
+    } else {
+      html += '<tr>'
+        +'<td><input class="custom-val" type="number" value="'+r.valor+'" onchange="updatePhRow('+i+',\'valor\',this.value)"></td>'
+        +'<td><input class="custom-desc" type="text" placeholder="Intento único..." value="'+escapeHtml(r.desc)+'" onchange="updatePhRow('+i+',\'desc\',this.value)"></td>'
+        +'<td><button class="btn small" onclick="addPH('+i+')">+</button></td>'
+      +'</tr>';
+    }
+  });
+  document.getElementById('ph-table').innerHTML = html;
+}
+function updatePhRow(idx, field, value){
+  state.director.phRows[idx][field] = (field==='valor') ? (parseInt(value)||0) : value;
+  markDirty();
+}
+function addPH(idx){
+  const row = state.director.phRows[idx];
+  adjPH(row.valor);
+  logEvent('+'+row.valor+' PH — '+(row.desc || 'intento único sem descrição'));
+}
+
+function refreshTargetOptions(){
+  const sel = document.getElementById('targetSurvivor');
+  const alive = state.survivors.filter(s=>s.status!=='morta');
+  if(!alive.length){ sel.innerHTML = '<option value="">— nenhuma sobrevivente viva —</option>'; updateTargetStatusLabel(); return; }
+  sel.innerHTML = alive.map(s=>'<option value="'+s.id+'">'+escapeHtml(s.identidade||'Sobrevivente sem nome')+'</option>').join('');
+  updateTargetStatusLabel();
+}
+function getTarget(){ return findSurvivor(document.getElementById('targetSurvivor').value); }
+document.getElementById('targetSurvivor').addEventListener('change', updateTargetStatusLabel);
+function updateTargetStatusLabel(){
+  const t = getTarget();
+  const lbl = document.getElementById('target-status-label');
+  lbl.textContent = t ? ('Ferida '+t.ferida+'/6 · Sequela '+t.sequela+'/5 · Dados '+t.dicePool) : '';
+}
+
+function logEvent(text){
+  state.log.unshift({time: document.getElementById('timecode').textContent, text});
+  state.log = state.log.slice(0,80);
+  document.getElementById('log-panel').innerHTML = state.log.map(l=>
+    '<div class="entry"><span class="time">'+l.time+'</span>'+escapeHtml(l.text)+'</div>'
+  ).join('');
+  markDirty();
+}
+function clearLog(){ state.log=[]; document.getElementById('log-panel').innerHTML='<div class="entry">Registro limpo.</div>'; markDirty(); }
+
+/* ---- Teste de Susto / Assustar / Jumpscare ---- */
+function executarSusto(consomeUso){
+  if(consomeUso){
+    if(state.director.assustarRestantes<=0){ logEvent('Assustar: sem usos restantes nesta cena.'); return; }
+    state.director.assustarRestantes--;
+    updateAssustarUI();
+  }
+  const alive = state.survivors.filter(s=>s.status!=='morta');
+  if(!alive.length){ logEvent('Teste de Susto: não há sobreviventes vivas.'); return; }
+  const redireciona = state.director.ataqueCoracaoAtivo;
+  const results = alive.map(s=>{
+    const r=rollD6();
+    let txt=(s.identidade||'Sobrevivente')+': '+r;
+    if(r<4){
+      s.dicePool=Math.max(0,s.dicePool-1);
+      if(redireciona){ state.director.dicePool+=1; document.getElementById('val-dicePool').textContent=state.director.dicePool; txt+=' (falha — dado sacrificado p/ Diretora)'; }
+      else txt+=' (falha, dado descartado)';
+    } else txt+=' (sucesso)';
+    return txt;
+  });
+  if(redireciona){ state.director.ataqueCoracaoAtivo=false; }
+  logEvent('Teste de Susto! '+results.join(' · '));
+  renderSurvivors(); renderWall(); markDirty();
+}
+function doAssustar(){ executarSusto(true); }
+
+function reiniciarCena(){
+  state.director.assustarRestantes = state.director.assustarMax;
+  state.director.pendingMutilarTarget=null;
+  document.getElementById('btn-mutilar').disabled = true;
+  document.getElementById('ferir-resolution').innerHTML='';
+  state.survivors.forEach(s=>{ s.usosVantagem={}; s.flagsAtivos=[]; });
+  updateAssustarUI();
+  renderSurvivors();
+  logEvent('— Nova cena/encontro iniciado —');
+  markDirty();
+}
+
+function doMatar(){
+  const t = getTarget();
+  if(!t){ logEvent('Matar: selecione uma sobrevivente alvo.'); return; }
+  if(state.director.dicePool<2){ logEvent('Matar: a Diretora precisa de ao menos 2 dados.'); return; }
+  if(!(t.dicePool < state.director.dicePool)){ logEvent('Matar: '+(t.identidade||'sobrevivente')+' não tem menos dados que a Diretora.'); return; }
+  state.director.dicePool -= 2;
+  document.getElementById('val-dicePool').textContent = state.director.dicePool;
+  t.status='morta';
+  logEvent('💀 '+(t.identidade||'Sobrevivente')+' foi morta pela ação Matar (−2 dados da Diretora).');
+  renderSurvivors(); renderWall(); refreshTargetOptions(); markDirty();
+}
+function doFerir(){
+  const t = getTarget();
+  if(!t){ logEvent('Ferir: selecione uma sobrevivente alvo.'); return; }
+  if(state.director.dicePool<1){ logEvent('Ferir: a Diretora não tem dados suficientes.'); return; }
+  state.director.dicePool -= 1;
+  document.getElementById('val-dicePool').textContent = state.director.dicePool;
+  const roll = rollD6();
+  const novaFerida = t.ferida + roll;
+  const resBox = document.getElementById('ferir-resolution');
+  if(novaFerida>=6){
+    state.director.pendingMutilarTarget = t.id;
+    document.getElementById('btn-mutilar').disabled=false;
+    resBox.innerHTML = 'Rolou '+roll+' (Ferida '+t.ferida+' + '+roll+' = '+novaFerida+') → risco de morte! '
+      +'<button class="btn small" onclick="doMortePorFerir()">💀 Confirmar Morte</button>';
+    logEvent('Ferir em '+(t.identidade||'Sobrevivente')+': '+t.ferida+' + '+roll+' = '+novaFerida+' — escolha Matar ou Mutilar.');
+  } else {
+    t.ferida = novaFerida;
+    t.sequela = Math.min(5, t.sequela+1);
+    resBox.innerHTML = 'Rolou '+roll+' → Ferida '+novaFerida+'/6, Sequela '+t.sequela+'/5.';
+    logEvent('Ferir em '+(t.identidade||'Sobrevivente')+': Ferida '+novaFerida+'/6, Sequela '+t.sequela+'/5.');
+    renderSurvivors(); renderWall();
+  }
+  updateTargetStatusLabel(); markDirty();
+}
+function doMortePorFerir(){
+  const id = state.director.pendingMutilarTarget;
+  const t = id? findSurvivor(id): getTarget();
+  if(!t) return;
+  t.status='morta';
+  logEvent('💀 '+(t.identidade||'Sobrevivente')+' morreu instantaneamente (Ferir 6+). Dado descartado.');
+  state.director.pendingMutilarTarget=null;
+  document.getElementById('btn-mutilar').disabled=true;
+  document.getElementById('ferir-resolution').innerHTML='';
+  renderSurvivors(); renderWall(); refreshTargetOptions(); markDirty();
+}
+function doMutilar(){
+  const id = state.director.pendingMutilarTarget;
+  const t = id? findSurvivor(id): getTarget();
+  if(!t){ logEvent('Mutilar: nenhuma sobrevivente em risco.'); return; }
+  adjPH(4);
+  t.sequela = Math.min(5, t.sequela+3);
+  logEvent('🪓 '+(t.identidade||'Sobrevivente')+' foi mutilada: +4PH, Sequela agora '+t.sequela+'/5. Ela sobrevive, dado descartado.');
+  state.director.pendingMutilarTarget=null;
+  document.getElementById('btn-mutilar').disabled=true;
+  document.getElementById('ferir-resolution').innerHTML='';
+  renderSurvivors(); renderWall(); refreshTargetOptions(); markDirty();
+}
+function doEscapar(){
+  state.director.dicePool += 1;
+  document.getElementById('val-dicePool').textContent = state.director.dicePool;
+  logEvent('🚪 A Diretora encerra o encontro e ganha 1 dado.');
+  reiniciarCena();
+}
+function doDificultar(){
+  const n = Math.max(1, parseInt(document.getElementById('dificultar-n').value)||1);
+  const cost = n*4;
+  if(state.director.pontosHorror < cost){ logEvent('Dificultar: faltam Pontos de Horror (precisa de '+cost+').'); return; }
+  state.director.pontosHorror -= cost;
+  document.getElementById('ph-num').textContent = state.director.pontosHorror;
+  state.director.etapasFuga += n;
+  document.getElementById('val-etapasFuga').textContent = state.director.etapasFuga;
+  logEvent('⛔ Etapas de Fuga +'+n+' (custo '+cost+' PH).');
+}
+
+/* ---- Ações Únicas ---- */
+function renderAcoesUnicas(){
+  const el = document.getElementById('acoes-unicas-list');
+  el.innerHTML = ACOES_UNICAS.map((a,i)=>
+    '<div class="poder-row"><div class="pinfo"><b>'+escapeHtml(a.nome)+'</b> <span class="valpill">'+(a.custo||'0')+' PH</span><span class="note">'+escapeHtml(a.desc)+'</span></div>'
+    +'<button class="btn small" onclick="usarAcaoUnica('+i+')">Usar</button></div>'
+  ).join('');
+}
+function usarAcaoUnica(idx){
+  const a = ACOES_UNICAS[idx];
+  const t = getTarget();
+  let custo = a.custo;
+  const suspenseFree = document.getElementById('cena-suspense-check').checked;
+  if(suspenseFree && (a.efeito==='destruir')) custo = 0;
+  if(custo>0 && state.director.pontosHorror<custo){ logEvent(a.nome+': faltam Pontos de Horror.'); return; }
+  if(custo>0){ state.director.pontosHorror-=custo; document.getElementById('ph-num').textContent=state.director.pontosHorror; }
+  if(a.efeito && !t){ logEvent(a.nome+': selecione uma sobrevivente alvo.'); return; }
+  if(a.efeito==='infectar' && t){ if(t.infeccao===0){ t.infeccao=1; } else { logEvent((t.identidade||'Sobrevivente')+' já está infectada.'); } }
+  else if(a.efeito==='amaldicoar' && t){ t.outroMarcador=1; t.outroMarcadorLabel='Maldição'; }
+  else if(a.efeito==='restringir' && t){ t.outroMarcador=3; t.outroMarcadorLabel='Restrição'; }
+  else if(a.efeito==='possuir' && t){ t.outroMarcador=1; t.outroMarcadorLabel='Possessão'; }
+  else if(a.efeito==='devorar'){ state.director.pontosHorror+=1; document.getElementById('ph-num').textContent=state.director.pontosHorror; }
+  else if(a.efeito==='acidentar'){ doFerir(); }
+  else if(a.efeito==='destruir' && t){ if(t.recursos>0) t.recursos--; }
+  logEvent('🔧 Ação Única: '+a.nome+(t?(' em '+(t.identidade||'Sobrevivente')):'')+(custo?(' (−'+custo+' PH)'):''));
+  renderSurvivors(); renderWall(); markDirty();
+}
+
+/* ---- Poderes Especiais ---- */
+function renderPoderes(){
+  const el = document.getElementById('poderes-list');
+  el.innerHTML = PODERES_ESPECIAIS.map((p,i)=>
+    '<div class="poder-row"><div class="pinfo"><b>'+escapeHtml(p.nome)+'</b> <span class="valpill">'+(p.custo==='variavel'?'2/Intérprete':p.custo+' PH')+'</span><span class="note">'+escapeHtml(p.desc)+'</span></div>'
+    +'<button class="btn small" onclick="usarPoder('+i+')">Usar</button></div>'
+  ).join('');
+}
+function usarPoder(idx){
+  const p = PODERES_ESPECIAIS[idx];
+  let custo = p.custo;
+  if(custo==='variavel'){
+    const n = Math.max(1, parseInt(document.getElementById('banho-n').value)||1);
+    custo = 2*n;
+  }
+  if(state.director.pontosHorror < custo){ logEvent(p.nome+': faltam Pontos de Horror (precisa '+custo+').'); return; }
+  state.director.pontosHorror -= custo;
+  document.getElementById('ph-num').textContent = state.director.pontosHorror;
+  const t = getTarget();
+  if(p.efeito==='corteProfundo' && t){ t.ferida=clamp(t.ferida+1,0,6); if(t.ferida>=6) t.status='morta'; }
+  else if(p.efeito==='sequelaExtra' && t){ t.sequela=Math.min(5,t.sequela+1); }
+  else if(p.efeito==='roubarDado' && t){ t.dicePool=Math.max(0,t.dicePool-1); state.director.dicePool+=1; document.getElementById('val-dicePool').textContent=state.director.dicePool; }
+  else if(p.efeito==='banhoSangue'){ state.survivors.filter(s=>s.status!=='morta').forEach(s=>{ s.dicePool=Math.max(0,s.dicePool-1); }); }
+  else if(p.efeito==='jumpscare'){ executarSusto(false); }
+  else if(p.efeito==='ataqueCoracao'){ state.director.ataqueCoracaoAtivo=true; }
+  else if(p.efeito==='horaChegou' && t){
+    const qual=document.getElementById('hora-marcador').value;
+    if(qual==='infeccao') t.infeccao=clamp(t.infeccao+1,0,6); else t.outroMarcador=clamp(t.outroMarcador+1,0,6);
+  }
+  logEvent('⚙️ Poder Especial: '+p.nome+' (−'+custo+' PH).');
+  renderSurvivors(); renderWall(); markDirty();
+}
+
+/* ---- Painel de Vigilância ---- */
+function renderWall(){
+  const wall = document.getElementById('wall');
+  if(!state.survivors.length){ wall.innerHTML = '<p class="note">Nenhuma sobrevivente monitorada.</p>'; return; }
+  wall.innerHTML = state.survivors.map(s=>{
+    const dead = s.status==='morta';
+    return '<div class="monitor '+(dead?'dead':'')+'">'
+      +(dead?'':'<div class="mlive"><span class="d"></span>AO VIVO</div>')
+      +'<div class="mtitle">'+(s.identidade||'SOBREVIVENTE')+'</div>'
+      +'<div class="mmeta">FERIDA '+s.ferida+'/6 · SEQ '+s.sequela+'/5</div>'
+      +'<div class="mmeta">DADOS '+s.dicePool+'/'+DICE_MAX+' · PT '+s.tensao+'</div>'
+      +'<div class="mmeta">'+(s.arquetipo||'—')+'</div>'
+    +'</div>';
+  }).join('');
+}
+
+/* ===================================================================
+   DADOS genérico
+=================================================================== */
+let diceLog=[];
+function rollGeneric(){
+  const n = Math.max(1, Math.min(50, parseInt(document.getElementById('dice-n').value)||1));
+  const rolls=[]; for(let i=0;i<n;i++) rolls.push(rollD6());
+  document.getElementById('dice-results').innerHTML = rolls.map(r=>valueDieHTML(r,'bigdie '+(r>=4?'success':'fail'))).join('');
+  const sum = rolls.reduce((a,b)=>a+b,0);
+  const sucessos = rolls.filter(r=>r>=4).length;
+  document.getElementById('dice-sum').textContent = sucessos+' sucesso(s) de '+n+'   |   Resultados: '+rolls.join(', ')+'   |   Soma: '+sum;
+  diceLog.unshift(document.getElementById('timecode').textContent+' — '+n+'d6: '+rolls.join(',')+' ('+sucessos+' sucessos)');
+  diceLog = diceLog.slice(0,40);
+  document.getElementById('dice-log').innerHTML = diceLog.map(l=>'<div class="entry">'+l+'</div>').join('');
+}
+
+/* ===================================================================
+   EXPORT / IMPORT
+=================================================================== */
+function exportAll(){
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'brutal-rpg-sessao.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  dirty=false; updateSaveStatus();
+  logEvent('Sessão exportada.');
+}
+function importAll(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      if(data.survivors) state.survivors = data.survivors;
+      if(data.catalogo) state.catalogo = data.catalogo;
+      if(data.director) state.director = Object.assign(state.director, data.director);
+      if(data.log) state.log = data.log;
+      survIdSeq = 1 + state.survivors.reduce((m,s)=>{ const n=parseInt((s.id||'s0').replace('s',''))||0; return Math.max(m,n); },0);
+      catalogIdSeq = 1 + state.catalogo.reduce((m,c)=>{ const n=parseInt((c.id||'vx0').replace('vx',''))||0; return Math.max(m,n); },0);
+      renderAll();
+      dirty=false; updateSaveStatus();
+      logEvent('Sessão importada de '+file.name+'.');
+    }catch(err){ alert('Arquivo inválido: '+err.message); }
+  };
+  reader.readAsText(file);
+  ev.target.value='';
+}
+
+/* ===================================================================
+   INIT
+=================================================================== */
+function renderAll(){
+  renderSurvivors();
+  renderToggles();
+  renderPhTable();
+  renderCatalogList();
+  renderAcoesUnicas();
+  renderPoderes();
+  refreshTargetOptions();
+  renderWall();
+  document.getElementById('dir-nome').value = state.director.nome;
+  document.getElementById('dir-ameaca1').value = state.director.ameaca1;
+  document.getElementById('dir-ameaca2').value = state.director.ameaca2;
+  document.getElementById('dir-aparencia').value = state.director.aparencia;
+  document.getElementById('dir-habpassiva').value = state.director.habpassiva;
+  document.getElementById('ph-num').textContent = state.director.pontosHorror;
+  document.getElementById('val-etapasFuga').textContent = state.director.etapasFuga;
+  document.getElementById('val-dicePool').textContent = state.director.dicePool;
+  updateAssustarUI();
+  document.getElementById('btn-mutilar').disabled = !state.director.pendingMutilarTarget;
+  document.getElementById('log-panel').innerHTML = state.log.length
+    ? state.log.map(l=>'<div class="entry"><span class="time">'+l.time+'</span>'+escapeHtml(l.text)+'</div>').join('')
+    : '<div class="entry">Aguardando ação...</div>';
+  updateSaveStatus();
+}
+renderAll();
+addSurvivor();
+goTab('inicio');
+dirty=false; updateSaveStatus();
+</script>
+</body>
+</html>
